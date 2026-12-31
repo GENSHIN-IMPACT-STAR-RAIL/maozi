@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猫子爱吃洋柿子 · 更多平台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1b2338 0%, #0d1017 55%, #090b10 100%);
+      color: #e8ecf4; display: flex; flex-direction: column;
+    }
+    .notice { background: #2a2115; border-bottom: 1px solid #594324; color: #f4d59a; font-size: 13px; line-height: 1.6; padding: 10px 20px; text-align: center; }
+    .notice strong { color: #ffca6b; }
+    .wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 36px 20px 40px; flex: 1; }
+    .head { text-align: center; margin-bottom: 26px; }
+    .head h1 { margin: 0 0 8px; font-size: 28px; }
+    .head p { margin: 0; color: #8f9bb0; font-size: 13px; }
+    .head a { color: #7ab8ff; text-decoration: none; }
+    .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab { padding: 10px 22px; border-radius: 9px; border: 1px solid #2a3242; background: #141923; color: #c8d2e4; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .panel { background: #141923; border: 1px solid #2a3242; border-radius: 14px; padding: 22px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input, select, button {
+      font-family: inherit; font-size: 14px; border-radius: 8px; padding: 10px 12px; border: 1px solid #2a3242;
+      background: #0d1118; color: #e8ecf4;
+    }
+    input[type="text"] { flex: 1; min-width: 200px; }
+    button { cursor: pointer; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button:hover { filter: brightness(1.12); }
+    button:disabled { opacity: .55; cursor: default; }
+    .tip { margin-top: 12px; color: #8f9bb0; font-size: 12px; line-height: 1.7; }
+    .status { margin-top: 14px; font-size: 13px; color: #f4d59a; min-height: 20px; }
+    .list { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .track { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid #2a3242; border-radius: 9px; background: #0f141d; }
+    .track .meta { flex: 1; min-width: 0; }
+    .track .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track .sub { color: #8f9bb0; font-size: 12px; margin-top: 3px; }
+    .track button { padding: 7px 14px; font-size: 13px; }
+    .result { margin-top: 20px; padding: 16px; border-radius: 10px; border: 1px solid #2d5e3c; background: #11201a; }
+    .result h3 { margin: 0 0 10px; font-size: 16px; }
+    .kv { font-size: 13px; line-height: 1.9; color: #c8d2e4; }
+    .kv b { color: #7ee0a3; }
+    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .actions a { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .qtable-wrap { overflow-x: auto; margin-top: 12px; }
+    .qtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .qtable th { text-align: left; color: #8f9bb0; font-weight: 600; padding: 7px 9px; border-bottom: 1px solid #2a3242; white-space: nowrap; }
+    .qtable td { padding: 8px 9px; border-bottom: 1px solid #1f2632; vertical-align: middle; }
+    .qtable tr:hover td { background: #18202c; }
+    .qtable .qspec { color: #7ee0a3; font-weight: 600; }
+    .qtable .qsrc { color: #8f9bb0; font-size: 12px; }
+    .qtable a { color: #7ab8ff; text-decoration: none; padding: 5px 11px; border: 1px solid #2a3242; border-radius: 6px; margin-right: 6px; display: inline-block; font-size: 12px; }
+    .qtable a:hover { background: #1e2735; }
+    .qtip { margin-top: 8px; color: #8f9bb0; font-size: 12px; }
+    footer { border-top: 1px solid #232a37; padding: 18px 20px; text-align: center; font-size: 12px; color: #7d889e; line-height: 1.8; }
+    @media (max-width: 600px) { .row { flex-direction: column; } .tab { flex: 1; padding: 9px 8px; } }
+  </style>
+</head>
+<body>
+  <div class="notice">
+    <strong>版权声明与测试期限：</strong>© 2026 CatTomato · 本工具仅用于个人学习与技术研究测试，请在 <strong>24 小时内删除</strong>。
+    所有音乐作品版权归原权利人及平台所有，请勿用于商业或任何侵犯版权的行为，请支持正版音乐。
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <h1>猫子爱吃洋柿子 · 更多平台</h1>
+      <p><a href="index.html">← 返回首页</a> · <a href="netease.html">网易云</a> · <a href="qq.html">QQ 音乐</a> · 酷狗 / 酷我纯前端直连</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-p="kugou" style="--accent:#2bb35a">酷狗音乐</button>
+      <button class="tab" data-p="kuwo" style="--accent:#e03b45">酷我音乐</button>
+    </div>
+
+    <div class="panel" id="panel" style="--accent:#2bb35a">
+      <div class="row">
+        <input id="kw" type="text" placeholder="输入歌名或歌手，也可直接粘贴文件 hash / rid" />
+        <select id="level">
+          <option value="128k">128kbps</option>
+          <option value="320k" selected>320kbps</option>
+          <option value="flac">FLAC</option>
+          <option value="hires">高解析</option>
+          <option value="master">母带</option>
+        </select>
+        <button id="searchBtn">搜索</button>
+      </div>
+      <div class="tip" id="tip"></div>
+      <div class="status" id="status"></div>
+      <div class="list" id="list"></div>
+      <div class="result" id="result" style="display:none;">
+        <h3 id="rName"></h3>
+        <div class="qtable-wrap">
+          <table class="qtable">
+            <thead><tr><th style="width:2.6em;">#</th><th>真实规格与实测码率（下载前探测）</th><th>大小（由大到小）</th><th>来源通道</th><th style="width:8.5em;">操作</th></tr></thead>
+            <tbody id="rBody"></tbody>
+          </table>
+        </div>
+        <div class="qtip" id="rTip"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    仅供个人测试使用，请在 24 小时内删除 · 音乐版权归原权利人及平台所有，请支持正版<br />
+    © 2026 CatTomato
+  </footer>
+
+  <script src="cred.js"></script>
+  <script src="sources.js"></script>
+  <script src="sources_extra.js"></script>
+  <script src="engine.js"></script>
+  <script src="aggregate.js"></script>
+  <script src="extra.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let platform = "kugou";
+    const TIPS = {
+      kugou: "酷狗关键词搜索稳定；播放直链由官方 H5 与公开节点依次尝试，实际规格以文件头为准。",
+      kuwo: "酷我关键词搜索已接入（官方 JSONP 通道）；也可直接粘贴数字 rid 或酷我歌曲链接（如 https://www.kuwo.cn/play_detail/235966）。"
+    };
+    const ACCENTS = { kugou: "#2bb35a", kuwo: "#e03b45" };
+
+    function setStatus(msg) { $("status").textContent = msg || ""; }
+    // 候选直链列表：按文件大小由大到小，下载前已测码率，点哪行下哪行
+    function showCandidates(name, rows, tip) {
+      const list = MusicHub.qualitySort(rows || []);
+      $("result").style.display = "block";
+      $("rName").textContent = name;
+      const body = $("rBody");
+      body.innerHTML = "";
+      const safe = String(name || "song").replace(/[\\/:*?"<>|]/g, "_");
+      list.forEach((row, i) => {
+        const ext = /FLAC/i.test(row.spec) ? ".flac" : (/M4A|AAC/i.test(row.spec) ? ".m4a" : ".mp3");
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + (i + 1) + "</td>" +
+          '<td class="qspec"></td>' +
+          "<td></td>" +
+          '<td class="qsrc"></td>' +
+          "<td><a class=\"dl\" target=\"_blank\">下载</a><a class=\"op\" target=\"_blank\">打开</a></td>";
+        const specText = (row.spec || "规格未知")
+          .replace(/^\[母带·加密mflac\]\s*/, "")
+          .replace(/^\[上游降级\]\s*/, "上游降级 · ");
+        tr.querySelector(".qspec").textContent = specText;
+        tr.children[2].textContent = row.size ? MusicHub.formatSize(row.size) : "-";
+        tr.querySelector(".qsrc").textContent = row.source || "公开通道";
+        const dl = tr.querySelector(".dl");
+        if (row.master && row.ekey && MusicHub.downloadKuwoMaster) {
+          // 母带（加密 mflac）：点下载 → 浏览器端解密 → 保存真 FLAC
+          dl.removeAttribute("target");
+          dl.removeAttribute("href");
+          dl.textContent = "下载母带";
+          dl.style.fontWeight = "700";
+          dl.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            if (dl.dataset.busy) return;
+            dl.dataset.busy = "1";
+            const old = dl.textContent;
+            dl.textContent = "解密中…";
+            MusicHub.downloadKuwoMaster(row.url, row.ekey, safe, (msg) => { dl.textContent = msg || "解密中…"; })
+              .catch((e) => {
+                const msg = (e && e.message) ? e.message : String(e);
+                const tip = /fetch|network|Failed/i.test(msg)
+                  ? "母带直链被酷我 CDN 跨域拦截，自动代理也失败。可点「打开」用下载器取原始 mflac 文件。"
+                  : "母带解密失败：" + msg;
+                dl.textContent = "重试";
+                if (window.alert) alert(tip);
+                console.warn("[母带]", msg);
+              })
+              .finally(() => { delete dl.dataset.busy; });
+          });
+        } else {
+          dl.href = row.url;
+          dl.setAttribute("download", safe + " [" + (row.spec || "audio").replace(/[\\/:*?"<>|]/g, "_") + "]" + ext);
+        }
+        tr.querySelector(".op").href = row.url;
+        body.appendChild(tr);
+      });
+      $("rTip").textContent = list.length
+        ? (tip || ("共 " + list.length + " 条直链（全部接口汇总 · 按文件大小由大到小 · 跨域不可读大小显示「-」仍可直下）"))
+        : "所有通道都未返回可用直链";
+    }
+
+    function directId(input) {
+      const s = String(input || "").trim();
+      const m = s.match(/play_detail\/(\d+)/);
+      if (m) return m[1];
+      return /^\d+$/.test(s) ? s : "";
+    }
+
+    async function resolveDirect(input) {
+      const id = directId(input);
+      if (!id) return false;
+      setStatus("正在解析 " + platform + " 直链…");
+      try {
+        let rows;
+        if (platform === "kuwo") rows = await MusicHub.extra.kuwo.listAll(id, $("level").value, { name: kw });
+        else rows = await MusicHub.extra.kugou.listAll(input, $("level").value, { songName: kw });
+        showCandidates("ID " + id, rows);
+        setStatus(rows.length ? "解析完成，共 " + rows.length + " 条直链" : "所有通道均未返回可用直链");
+      } catch (e) { setStatus("解析失败：" + (e.message || "接口暂不可用")); }
+      return true;
+    }
+
+    async function doSearch() {
+      const kw = $("kw").value.trim();
+      if (!kw) return setStatus("请输入关键词或 ID");
+      $("list").innerHTML = "";
+      $("result").style.display = "none";
+      if (await resolveDirect(kw)) return;
+      setStatus("正在搜索「" + kw + "」…");
+      try {
+        const songs = await MusicHub.extra[platform].search(kw, 30);
+        if (!songs.length) return setStatus("没有搜到结果，可试试更短的关键词");
+        setStatus("共 " + songs.length + " 条结果");
+        songs.forEach((s) => {
+          const el = document.createElement("div");
+          el.className = "track";
+          el.innerHTML = '<div class="meta"><div class="name"></div><div class="sub"></div></div><button type="button">解析</button>';
+          el.querySelector(".name").textContent = s.name || "未知歌曲";
+          const flags = [];
+          if (platform === "kugou") {
+            const kb = s.bestBitrate || 0;
+            if (kb >= 2600) flags.push("母带 " + kb + "kbps");
+            else if (kb >= 1400) flags.push("高解析 " + kb + "kbps");
+            else if (kb >= 700) flags.push("无损 " + kb + "kbps");
+            else if (kb >= 256) flags.push("320kbps");
+            if (s.bestSize) flags.push(MusicHub.formatSize(s.bestSize));
+          } else {
+            if (s.lossless) flags.push("有 FLAC");
+            if (s.maxBitrate >= 2000) flags.push("含母带档");
+          }
+          if (s.duration) flags.push(Math.round(s.duration / 60 * 10) / 10 + "分钟");
+          el.querySelector(".sub").textContent = [s.artist, s.album, ...flags].filter(Boolean).join(" · ");
+          el.querySelector("button").onclick = async () => {
+            setStatus("正在解析「" + s.name + "」…（全部通道并发探测，约需十几秒）");
+            try {
+              const title = s.name + (s.artist ? " - " + s.artist : "");
+              const draw = (list, label) => {
+                showCandidates(title, list);
+                setStatus(label + "，共 " + list.length + " 条直链" +
+                  (label === "解析中" ? "（继续聚合其余接口…）" : ""));
+              };
+              let rows;
+              if (platform === "kugou") rows = await MusicHub.extra.kugou.listAll(
+                s.bestHash || s.sqHash || s.hqHash || s.hash || s.id, $("level").value, s, (base) => draw(base, "解析中"));
+              else rows = await MusicHub.extra.kuwo.listAll(s.id, $("level").value, s, (base) => draw(base, "解析中"));
+              draw(rows, "解析完成");
+            } catch (e) { setStatus("解析失败：" + (e.message || "接口暂不可用")); }
+          };
+          $("list").appendChild(el);
+        });
+      } catch (e) { setStatus("搜索失败：" + (e.message || "接口暂不可用")); }
+    }
+
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.onclick = () => {
+        platform = t.dataset.p;
+        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+        $("panel").style.setProperty("--accent", ACCENTS[platform]);
+        $("tip").textContent = TIPS[platform];
+        $("kw").placeholder = "输入歌名或歌手，也可直接粘贴 hash / rid / copyrightId";
+        $("searchBtn").textContent = "搜索";
+        $("list").innerHTML = "";
+        $("result").style.display = "none";
+        setStatus("");
+      };
+    });
+    $("tip").textContent = TIPS[platform];
+    $("kw").placeholder = "输入歌名或歌手，也可直接粘贴 hash / rid / copyrightId";
+    $("searchBtn").textContent = "搜索";
+    $("searchBtn").onclick = doSearch;
+    $("kw").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+  </script>
+</body>
+</html>

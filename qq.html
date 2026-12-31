@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猫子爱吃洋柿子</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0f1115;
+      color: #e6e6e6;
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 24px;
+      background: #16191f;
+      border-bottom: 1px solid #232830;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #4ea1ff;
+    }
+    header .meta {
+      font-size: 12px;
+      color: #8a909c;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #555;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .status-dot.online { background: #4ade80; }
+    .status-dot.offline { background: #f87171; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      background: #1a1e26;
+      border: 1px solid #2a313c;
+      border-radius: 8px;
+      color: #e6e6e6;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .input-row input:focus { border-color: #4ea1ff; }
+    .input-row input::placeholder { color: #5a6170; }
+    .input-row button {
+      padding: 12px 22px;
+      background: #4ea1ff;
+      color: #0f1115;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .input-row button:hover:not(:disabled) { background: #6bb3ff; }
+    .input-row button:disabled { background: #2a313c; color: #6a7080; cursor: not-allowed; }
+    .input-row .hint {
+      font-size: 12px;
+      color: #6a7080;
+      align-self: center;
+    }
+
+    .section {
+      background: #16191f;
+      border: 1px solid #232830;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      color: #c0c5cf;
+      font-weight: 600;
+      border-left: 3px solid #4ea1ff;
+      padding-left: 10px;
+    }
+
+    .song-info {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .song-info .cover {
+      width: 130px;
+      height: 130px;
+      border-radius: 8px;
+      background: #232830;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .song-info .info { flex: 1; min-width: 0; }
+    .song-info .title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+    .song-info .singer {
+      font-size: 13px;
+      color: #8a909c;
+      margin-bottom: 4px;
+    }
+    .song-info .album {
+      font-size: 13px;
+      color: #8a909c;
+      margin-bottom: 4px;
+    }
+    .song-info .ids {
+      font-size: 12px;
+      color: #5a6170;
+      font-family: monospace;
+    }
+    .song-info .ids span { margin-right: 14px; }
+
+    .qtable-wrap { overflow-x: auto; }
+    .qtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .qtable th { text-align: left; color: #6a7080; font-weight: 600; padding: 7px 9px; border-bottom: 1px solid #2a313c; white-space: nowrap; }
+    .qtable td { padding: 8px 9px; border-bottom: 1px solid #20262f; vertical-align: middle; }
+    .qtable tr:hover td { background: #1a1f28; }
+    .qtable .qspec { color: #4ade80; font-weight: 600; }
+    .qtable .qsrc { color: #8f9bb0; font-size: 12px; }
+    .qtable a { color: #7ab8ff; text-decoration: none; padding: 5px 11px; border: 1px solid #2a313c; border-radius: 6px; margin-right: 6px; display: inline-block; }
+    .qtable a:hover { background: #222b38; }
+    .qtip { margin-top: 8px; color: #6a7080; font-size: 12px; }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .quality-item {
+      background: #1a1e26;
+      border: 1px solid #2a313c;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quality-item .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quality-item .q-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .quality-item .q-code {
+      font-size: 11px;
+      color: #6a7080;
+      font-family: monospace;
+    }
+    .quality-item .q-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .quality-item button,
+    .quality-item a {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      text-decoration: none;
+      text-align: center;
+      border: 1px solid #2a313c;
+      background: #232830;
+      color: #c0c5cf;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .quality-item button:hover,
+    .quality-item a:hover { background: #2d3543; }
+    .quality-item.ok { border-color: #2d5e3c; }
+    .quality-item.ok .q-label { color: #4ade80; }
+    .quality-item.ok a.play { background: #4ea1ff; color: #0f1115; border-color: #4ea1ff; }
+    .quality-item.err { border-color: #5e2d2d; }
+    .quality-item.err .q-label { color: #f87171; }
+    .quality-item.loading { opacity: .5; }
+    .quality-item .q-error {
+      font-size: 11px;
+      color: #f87171;
+      word-break: break-all;
+    }
+    .quality-item .q-spec { font-size: 11px; margin-top: 3px; word-break: break-all; }
+
+    .lyric-box {
+      max-height: 460px;
+      overflow-y: auto;
+      background: #0f1115;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      color: #c0c5cf;
+    }
+    .lyric-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .lyric-tabs button {
+      padding: 5px 12px;
+      background: #1a1e26;
+      border: 1px solid #2a313c;
+      border-radius: 5px;
+      color: #8a909c;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lyric-tabs button.active {
+      background: #4ea1ff;
+      color: #0f1115;
+      border-color: #4ea1ff;
+    }
+
+    .similar-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .similar-item {
+      background: #1a1e26;
+      border: 1px solid #2a313c;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .similar-item:hover { border-color: #4ea1ff; }
+    .similar-item .s-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .similar-item .s-singer {
+      font-size: 11px;
+      color: #6a7080;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-row .now-label {
+      font-size: 12px;
+      color: #8a909c;
+      min-width: 100px;
+    }
+    /* APlayer 暗色主题适配 */
+    .aplayer {
+      background: #1a1e26 !important;
+      color: #e6e6e6 !important;
+      box-shadow: none !important;
+      border-radius: 8px !important;
+      font-family: inherit !important;
+    }
+    .aplayer .aplayer-body {
+      background: #1a1e26 !important;
+    }
+    .aplayer .aplayer-info {
+      background: #1a1e26 !important;
+      color: #e6e6e6 !important;
+      border-color: #2a313c !important;
+    }
+    .aplayer .aplayer-info .aplayer-music .aplayer-title {
+      color: #e6e6e6 !important;
+    }
+    .aplayer .aplayer-info .aplayer-music .aplayer-author {
+      color: #8a909c !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-time {
+      color: #8a909c !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-volume-wrap {
+      color: #8a909c !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar {
+      background: #2a313c !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-played {
+      background: #4ea1ff !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-loaded {
+      background: #2d3543 !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-thumb {
+      background: #4ea1ff !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-icon {
+      fill: #c0c5cf !important;
+    }
+    .aplayer .aplayer-info .aplayer-controller .aplayer-icon:hover {
+      fill: #4ea1ff !important;
+    }
+    .aplayer .aplayer-list {
+      background: #16191f !important;
+      border-color: #2a313c !important;
+    }
+    .aplayer .aplayer-list ol li {
+      color: #c0c5cf !important;
+      border-color: #2a313c !important;
+    }
+    .aplayer .aplayer-list ol li:hover {
+      background: #1a1e26 !important;
+    }
+    .aplayer .aplayer-list ol li.aplayer-list-light {
+      background: #1a1e26 !important;
+      color: #4ea1ff !important;
+    }
+    .aplayer .aplayer-list ol li.aplayer-list-light .aplayer-list-author {
+      color: #4ea1ff !important;
+    }
+    .aplayer .aplayer-list ol li .aplayer-list-author {
+      color: #6a7080 !important;
+    }
+    .aplayer .aplayer-list ol li .aplayer-list-index {
+      color: #6a7080 !important;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #6a7080;
+      font-size: 13px;
+    }
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5a6170;
+      font-size: 13px;
+    }
+    .error-box {
+      background: #2a1717;
+      border: 1px solid #5e2d2d;
+      color: #f87171;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .search-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 14px; border-bottom: 1px solid #232830; cursor: pointer;
+    }
+    .search-row:hover { background: #1c2230; }
+    .search-row .s-title { font-size: 14px; color: #e6ecf5; }
+    .search-row .s-singer { font-size: 12px; color: #7d889e; }
+    .search-row .s-mid { font-size: 11px; color: #4ea1ff; font-family: monospace; }
+    .hidden { display: none !important; }
+  
+    .hub-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#12151b;color:#aab4c4;padding:10px 24px;font-size:13px;border-bottom:1px solid #232830}
+    .hub-nav a{color:#4ea1ff;text-decoration:none;font-weight:600}
+    .hub-footer{text-align:center;font-size:12px;color:#6a7080;padding:16px 20px 30px;line-height:1.8}
+  </style>
+</head>
+<body>
+<div class="hub-nav"><a href="index.html">← 返回二合一首页</a><span>QQ 音乐分支 · 浏览器端签名直连，无需后端</span></div>
+
+  <header>
+    <h1>QQ Music 解析</h1>
+    <span class="meta"><span class="status-dot" id="statusDot"></span><span id="statusText">检测中…</span></span>
+    <span class="meta" id="loginMeta"></span>
+    <a href="index.html" style="margin-left:auto;font-size:13px;color:#4ea1ff;text-decoration:none;padding:6px 14px;border:1px solid #2a313c;border-radius:6px;transition:all .15s;" onmouseover="this.style.borderColor='#4ea1ff'" onmouseout="this.style.borderColor='#2a313c'">凭证设置</a>
+  </header>
+
+  <div class="container">
+    <div class="input-row">
+      <input id="urlInput" type="text" placeholder="输入关键词（如 可愛くてごめん）、歌曲链接或 songmid" />
+      <button id="parseBtn">解析</button>
+      <span class="hint">支持 17 种音质</span>
+    </div>
+
+    <div class="section hidden" id="searchSection">
+      <h2>搜索结果 <span id="searchCount" style="font-weight:400;color:#6a7080;font-size:12px;"></span></h2>
+      <div id="searchResults"></div>
+    </div>
+
+    <!-- 歌曲信息 -->
+    <div class="section hidden" id="songSection">
+      <h2>歌曲信息</h2>
+      <div class="song-info">
+        <img class="cover" id="songCover" alt="cover" />
+        <div class="info">
+          <div class="title" id="songTitle"></div>
+          <div class="singer" id="songSinger"></div>
+          <div class="album" id="songAlbum"></div>
+          <div class="ids" id="songIds"></div>
+          <div class="player-row">
+            <span class="now-label" id="nowLabel">未播放</span>
+            <div id="aplayer" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 音质列表 -->
+    <div class="section hidden" id="qualitySection">
+      <h2>候选直链（全部通道 · 按品质从高到低） <span id="qProgress" style="font-weight:400;color:#6a7080;font-size:12px;"></span></h2>
+      <div class="qtable-wrap">
+        <table class="qtable">
+          <thead><tr><th style="width:2.6em;">#</th><th>真实规格与实测码率（下载前探测）</th><th>大小（由大到小）</th><th>来源通道</th><th style="width:8.5em;">操作</th></tr></thead>
+          <tbody id="qualityGrid"></tbody>
+        </table>
+      </div>
+      <div class="qtip" id="qTip">探测中…下载前已读取文件头与码率，结果按文件大小由大到小排列。</div>
+    </div>
+
+    <!-- 歌词 -->
+    <div class="section hidden" id="lyricSection">
+      <h2>歌词</h2>
+      <div class="lyric-tabs" id="lyricTabs"></div>
+      <div class="lyric-box" id="lyricBox"></div>
+    </div>
+
+    <!-- 相似歌曲 -->
+    <div class="section hidden" id="similarSection">
+      <h2>相似歌曲</h2>
+      <div class="similar-list" id="similarList"></div>
+    </div>
+
+    <div class="error-box hidden" id="errorBox"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+  <script src="cred.js"></script>
+  <script src="sources.js"></script>
+  <script src="sources_extra.js"></script>
+  <script src="engine.js"></script>
+  <script src="aggregate.js"></script>
+  <script>
+    // 17 种音质档，实际规格以解析出的文件头为准
+    const QUALITIES = [
+      { code: "DT03", label: "DTS:X" },
+      { code: "AI00", label: "AI00 高解析" },
+      { code: "Q000", label: "Q000 立体声" },
+      { code: "Q001", label: "Q001 5.1" },
+      { code: "Q003", label: "Q003 7.1" },
+      { code: "D004", label: "D004 全景声" },
+      { code: "TL01", label: "TL01 AICodec" },
+      { code: "F000", label: "F000 FLAC" },
+      { code: "O801", label: "OGG 640kbps" },
+      { code: "O800", label: "OGG 320kbps" },
+      { code: "O600", label: "OGG 192kbps" },
+      { code: "O400", label: "OGG 96kbps" },
+      { code: "M800", label: "MP3 320kbps" },
+      { code: "M500", label: "MP3 128kbps" },
+      { code: "C600", label: "AAC 192kbps" },
+      { code: "C400", label: "AAC 96kbps" },
+      { code: "C200", label: "AAC 48kbps" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    // APlayer 实例 + 当前歌曲缓存
+    let ap = new APlayer({
+      container: $("aplayer"),
+      fixed: false,
+      autoplay: true,
+      theme: "#4ea1ff",
+      loop: "one",
+      order: "list",
+      volume: 0.7,
+      listMaxHeight: 80,
+      audio: []
+    });
+    let currentTrack = null;
+
+    // 从链接或纯 mid 中提取 songmid
+    function extractMid(input) {
+      const s = String(input || "").trim();
+      if (!s) return "";
+      // 1) songDetail/{mid} 形式
+      let m = s.match(/songDetail\/([A-Za-z0-9]+)/);
+      if (m) return m[1];
+      // 2) songmid={mid} 形式 (分享链接常见)
+      m = s.match(/[?&]songmid=([A-Za-z0-9]+)/);
+      if (m) return m[1];
+      // 3) /song/{mid} 形式
+      m = s.match(/\/song\/([A-Za-z0-9]+)/);
+      if (m) return m[1];
+      // 4) 直接是 mid (字母数字, 通常 14 位)
+      if (/^[A-Za-z0-9]{10,20}$/.test(s)) return s;
+      return "";
+    }
+
+    async function api(path) {
+      return await MusicHub.qqApi(path);
+    }
+
+    async function apiTimeout(path, ms) {
+      return await Promise.race([
+        api(path),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
+      ]);
+    }
+
+    async function checkStatus() {
+      try {
+        const d = await api("/health");
+        $("statusDot").className = "status-dot online";
+        $("statusText").textContent = "服务在线";
+        $("loginMeta").textContent = d.loggedIn ? `已登录: ${d.musicid}` : "未登录";
+      } catch {
+        $("statusDot").className = "status-dot offline";
+        $("statusText").textContent = "服务离线";
+      }
+    }
+
+    function hideAll() {
+      ["searchSection", "songSection", "qualitySection", "lyricSection", "similarSection", "errorBox"].forEach(id => $(id).classList.add("hidden"));
+    }
+    function showError(msg) {
+      $("errorBox").textContent = msg;
+      $("errorBox").classList.remove("hidden");
+    }
+
+    async function renderSearchResults(key) {
+      const data = await api("/search?key=" + encodeURIComponent(key));
+      const songs = data?.songs || [];
+      $("searchCount").textContent = songs.length ? `共 ${songs.length} 首，点选解析` : "未找到歌曲";
+      const box = $("searchResults");
+      box.innerHTML = "";
+      songs.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "search-row";
+        row.innerHTML = `
+          <div><div class="s-title">${s.name || "?"}</div>
+          <div class="s-singer">${(s.singer || []).map(x => x.name).join(" / ") || "-"}</div></div>
+          <div class="s-mid">${s.mid || ""}</div>`;
+        row.addEventListener("click", () => {
+          $("urlInput").value = s.mid;
+          parseSong();
+        });
+        box.appendChild(row);
+      });
+      $("searchSection").classList.remove("hidden");
+    }
+
+    async function parseSong() {
+      const input = $("urlInput").value.trim();
+      let mid = extractMid(input);
+      if (!mid) {
+        if (!input) {
+          alert("请输入关键词、歌曲链接或 songmid");
+          return;
+        }
+        hideAll();
+        $("parseBtn").disabled = true;
+        $("parseBtn").textContent = "搜索中…";
+        try { await renderSearchResults(input); }
+        catch (e) { showError("搜索失败：" + (e.message || "请重试")); }
+        finally {
+          $("parseBtn").disabled = false;
+          $("parseBtn").textContent = "解析";
+        }
+        return;
+      }
+      hideAll();
+      $("parseBtn").disabled = true;
+      $("parseBtn").textContent = "解析中…";
+      try {
+        // 详情失败不阻塞后续 (直链/歌词仅需 mid)
+        let track = null;
+        let detailErr = null;
+        try {
+          const detail = await api(`/song/detail?mids=${encodeURIComponent(mid)}`);
+          track = detail?.tracks?.[0] || null;
+        } catch (e) {
+          detailErr = e.message;
+        }
+        renderSongInfo(track, mid, detailErr);
+
+        // 并发: 17 音质 + 歌词 (相似歌曲需 track.id, 详情失败时跳过)
+        renderQualityGrid(mid);
+        const tasks = [fetchLyric(mid)];
+        if (track?.id) tasks.push(fetchSimilar(track.id));
+        await Promise.allSettled(tasks);
+      } finally {
+        $("parseBtn").disabled = false;
+        $("parseBtn").textContent = "解析";
+      }
+    }
+
+    function renderSongInfo(t, mid, detailErr) {
+      $("songSection").classList.remove("hidden");
+      if (t && (t.name || t.singer?.length)) {
+        const coverMid = t.album?.mid || "";
+        const coverUrl = coverMid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${coverMid}.jpg` : "";
+        $("songCover").src = coverUrl;
+        $("songTitle").textContent = t.name || "(未知歌曲)";
+        $("songSinger").textContent = "歌手: " + (Array.isArray(t.singer) ? t.singer.map(s => s.name).join(" / ") : (t.singer || "-"));
+        $("songAlbum").textContent = "专辑: " + (t.album?.name || "-");
+        $("songIds").innerHTML = `<span>mid: ${mid}</span><span>id: ${t.id || "-"}</span>`;
+        // 保存供 APlayer 使用
+        currentTrack = {
+          name: t.name || "(未知歌曲)",
+          artist: Array.isArray(t.singer) ? t.singer.map(s => s.name).join(" / ") : (t.singer || "-"),
+          cover: coverUrl,
+          mid
+        };
+      } else {
+        // 详情失败: 仅显示 mid, 提示用户
+        $("songCover").src = "";
+        $("songTitle").textContent = "(详情获取失败)";
+        $("songSinger").textContent = "歌手: -";
+        $("songAlbum").textContent = "专辑: -";
+        $("songIds").innerHTML = `<span>mid: ${mid}</span><span style="color:#f87171;">详情: ${detailErr || "失败"}</span>`;
+        currentTrack = { name: "(详情获取失败)", artist: "-", cover: "", mid };
+      }
+      $("nowLabel").textContent = "未播放";
+      // 重置 APlayer 播放列表
+      if (ap) ap.list.clear();
+    }
+
+    function renderQualityGrid(mid) {
+      $("qualitySection").classList.remove("hidden");
+      const tbody = $("qualityGrid");
+      tbody.innerHTML = "";
+      const byUrl = new Map();   // 全部去重后的候选直链，先入列表、后补探测
+      const total = QUALITIES.length + 2;
+      let done = 0;
+      const tick = () => { $("qProgress").textContent = `${done} / ${total} 通道已返回 · ${byUrl.size} 条`; };
+      tick();
+      $("qTip").textContent = "探测中…全部接口直链一律列出，按文件大小由大到小；跨域不可读大小的显示「-」仍可直下。";
+
+      const doRedraw = () => {
+        // 按真实文件大小由大到小排列，大小相同再比实测码率
+        const sorted = MusicHub.qualitySort(Array.from(byUrl.values()));
+        tbody.innerHTML = "";
+        sorted.forEach((row, i) => {
+          const tr = document.createElement("tr");
+          const name = currentTrack?.name || "song";
+          const ext = /FLAC/i.test(row.spec) ? ".flac" : (/M4A|AAC/i.test(row.spec) ? ".m4a" : ".mp3");
+          const dlName = `${name} [${(row.spec || "audio").replace(/[\\/:*?"<>|]/g, "_")} (QQ)]${ext}`;
+          tr.innerHTML = `
+            <td>${i + 1}</td>
+            <td class="qspec">${row.spec || "规格未知"}</td>
+            <td>${row.size ? MusicHub.formatSize(row.size) : "-"}</td>
+            <td class="qsrc">${row.source || "官方"}</td>
+            <td>
+              <a class="dl" href="${row.url}" download="${dlName}" target="_blank">下载</a>
+              <a class="play2" href="${row.url}" target="_blank">播放</a>
+            </td>`;
+          tr.querySelector(".play2").addEventListener("click", (e) => {
+            e.preventDefault();
+            if (!ap || !currentTrack) return;
+            ap.list.clear();
+            ap.list.add([{ name: `${currentTrack.name} [${row.spec || "音频"}]`, artist: currentTrack.artist, url: row.url, cover: currentTrack.cover }], true);
+            $("nowLabel").textContent = `▶ ${row.spec || "音频"}`;
+          });
+          tbody.appendChild(tr);
+        });
+        $("qTip").textContent = sorted.length
+          ? `共 ${sorted.length} 条直链（全部接口汇总 · 按文件大小由大到小 · 跨域不可读大小显示「-」仍可直下）`
+          : "暂未收集到可用直链";
+      };
+
+      let raf = 0;
+      const redraw = () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; doRedraw(); });
+      };
+
+      // 同一直链合并来源与规格，绝不删行
+      const upsert = (url, opt = {}) => {
+        if (!url) return null;
+        const u = String(url).replace(/^http:\/\//i, "https://");
+        const row = byUrl.get(u) || { url: u, size: 0, spec: "", source: "", kbps: 0 };
+        if (opt.source && !String(row.source).includes(opt.source)) {
+          row.source = row.source ? row.source + " + " + opt.source : opt.source;
+        }
+        if (Number(opt.size) > Number(row.size)) row.size = Number(opt.size);
+        const richer = /FLAC|kHz|\d+kbps|Mbps/i.test(String(opt.spec || "")) && !/FLAC|kHz|\d+kbps|Mbps/i.test(String(row.spec || ""));
+        if (opt.spec && (!row.spec || /^\[跨域|^\[码率未核验|^\[未验真/.test(row.spec) || richer)) row.spec = opt.spec;
+        if (Number(opt.kbps) > Number(row.kbps)) row.kbps = Number(opt.kbps);
+        byUrl.set(u, row);
+        return row;
+      };
+
+      // 大小探测异步补，最多 8 条并发，超时保留行并显示 "-"
+      const probeQueue = [];
+      let probeSlots = 0;
+      const pumpProbe = () => {
+        while (probeSlots < 8 && probeQueue.length) {
+          const row = probeQueue.shift();
+          probeSlots++;
+          const p = (MusicHub.inspectAudio)
+            ? MusicHub.inspectAudio(row.url, 0, 0)
+            : (window.AllSources && window.AllSources.inspect
+              ? window.AllSources.inspect(row.url, "", 0, 0)
+              : Promise.resolve(null));
+          Promise.race([p, new Promise((r) => setTimeout(() => r(null), 10000))])
+            .then((ins) => {
+              if (ins && ins.ok === false) {
+                row.size = 0;
+                row.spec = ins.spec || "[未验真·非音频响应]";
+                row.kbps = 0;
+                redraw();
+              } else if (ins && ins.size > Number(row.size)) {
+                row.size = ins.size;
+                if (ins.spec) row.spec = ins.spec;
+                if (ins.kbps) row.kbps = ins.kbps;
+                redraw();
+              }
+            })
+            .catch(() => {})
+            .finally(() => { probeSlots--; pumpProbe(); });
+        }
+      };
+      const collect = (info, label) => {
+        if (!info) return;
+        const url = info.url || (typeof info === "string" ? info : "");
+        if (!url) return;
+        const row = upsert(url, {
+          size: Number(info.size) || 0,
+          spec: info.spec || "",
+          kbps: Number(info.kbps) || 0,
+          source: info.source || `官方 ${label}`
+        });
+        redraw();
+        if (row && (!row.size || /码率未核验|未验真/.test(String(row.spec || "")))) {
+          probeQueue.push(row); pumpProbe();
+        }
+      };
+
+      for (const q of QUALITIES) {
+        apiTimeout(`/song/urls?mids=${encodeURIComponent(mid)}&type=${q.code}`, 8000)
+          .then((map) => collect(map?.[mid], q.label))
+          .catch(() => {})
+          .finally(() => { done++; tick(); });
+      }
+      // 官方聚合档
+      apiTimeout(`/song/all-urls?mid=${encodeURIComponent(mid)}`, 12000)
+        .then((map) => {
+          const rows = map?.[mid] || [];
+          rows.forEach((r) => collect(r, r.source || "聚合通道"));
+          redraw();
+        })
+        .catch(() => {})
+        .finally(() => { done++; tick(); });
+      // 全接口 62 后端 + 社区音源：所有返回直链一律并入，按大小降序
+      if (window.AllSources && window.AllSources.merge) {
+        Promise.race([
+          window.AllSources.merge("qq", { songmid: mid, id: mid }, []),
+          new Promise((r) => setTimeout(() => r([]), 22000))
+        ]).then((rows) => {
+          (rows || []).forEach((r) => collect(r, r.source || "全接口"));
+          redraw();
+        }).catch(() => {})
+          .finally(() => { done++; tick(); });
+      } else {
+        done++; tick();
+      }
+    }
+
+    async function fetchLyric(mid) {
+      try {
+        const d = await api(`/song/lyric?mid=${encodeURIComponent(mid)}&decode=1`);
+        $("lyricSection").classList.remove("hidden");
+        const tabs = $("lyricTabs");
+        const box = $("lyricBox");
+        tabs.innerHTML = "";
+        const items = [
+          { key: "lyric", label: "原文" },
+          { key: "trans", label: "翻译" },
+          { key: "roma", label: "罗马音" }
+        ].filter(it => d[it.key]);
+        if (items.length === 0) {
+          box.textContent = "(无歌词)";
+          return;
+        }
+        let active = items[0].key;
+        const render = () => {
+          box.textContent = d[active] || "(空)";
+          tabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.key === active));
+        };
+        for (const it of items) {
+          const btn = document.createElement("button");
+          btn.textContent = it.label;
+          btn.dataset.key = it.key;
+          btn.addEventListener("click", () => { active = it.key; render(); });
+          tabs.appendChild(btn);
+        }
+        render();
+      } catch (e) {
+        // 歌词失败不致命
+      }
+    }
+
+    async function fetchSimilar(songid) {
+      if (!songid) return;
+      try {
+        const d = await api(`/song/similar?songid=${encodeURIComponent(songid)}`);
+        const list = d?.list || [];
+        if (list.length === 0) return;
+        $("similarSection").classList.remove("hidden");
+        const ul = $("similarList");
+        ul.innerHTML = "";
+        for (const s of list.slice(0, 20)) {
+          const el = document.createElement("div");
+          el.className = "similar-item";
+          el.innerHTML = `
+            <div class="s-title">${s.name || "?"}</div>
+            <div class="s-singer">${(s.singer || []).map(x => x.name).join(" / ") || "-"}</div>
+          `;
+          el.addEventListener("click", () => {
+            if (s.mid) {
+              $("urlInput").value = s.mid;
+              parseSong();
+            }
+          });
+          ul.appendChild(el);
+        }
+      } catch (e) {
+        // 相似失败不致命
+      }
+    }
+
+    $("parseBtn").addEventListener("click", parseSong);
+    $("urlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") parseSong();
+    });
+
+    checkStatus();
+    const initMid = new URLSearchParams(location.search).get("mid");
+    if (initMid) { $("urlInput").value = initMid; parseSong(); }
+  </script>
+<div class="hub-footer">© 2026 CatTomato · 仅供个人测试使用，请在 24 小时内删除 · 音乐作品版权归原权利人及平台所有，请支持正版</div>
+</body>
+</html>

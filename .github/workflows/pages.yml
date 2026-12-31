@@ -1,0 +1,46 @@
+# 猫子爱吃洋柿子 · GitHub Pages 静态构建 · © 2026 CatTomato
+# push 后自动构建静态站点；未启用 Pages 时不会让构建变红，启用后自动发布。
+name: GitHub Pages Build
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 准备静态站点目录
+        run: |
+          if [ -d MusicHub-Cloud ]; then cd MusicHub-Cloud; fi
+          mkdir -p _site
+          cp -f *.html *.js _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

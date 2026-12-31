@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猫子爱吃洋柿子 · B站高清解析 / 黑猫动漫</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1b2338 0%, #0d1017 55%, #090b10 100%);
+      color: #e8ecf4; display: flex; flex-direction: column;
+    }
+    .notice {
+      background: #2a2115; border-bottom: 1px solid #594324; color: #f4d59a;
+      font-size: 13px; line-height: 1.6; padding: 10px 20px; text-align: center;
+    }
+    .notice strong { color: #ffca6b; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 30px 20px 40px; flex: 1; }
+    .head { text-align: center; margin-bottom: 24px; }
+    .head h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 1px; }
+    .head p { margin: 0; color: #8f9bb0; font-size: 13px; }
+    .head a { color: #7cc4ff; text-decoration: none; }
+    .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab {
+      padding: 10px 22px; border-radius: 9px; border: 1px solid #2a3242; background: #141923;
+      color: #c8d2e4; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .panel { background: #141923; border: 1px solid #2a3242; border-radius: 14px; padding: 20px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type=text], input[type=password] {
+      flex: 1; min-width: 220px; background: #0d1118; border: 1px solid #2a3242;
+      border-radius: 8px; color: #e8ecf4; padding: 11px 13px; font-size: 14px;
+    }
+    button {
+      padding: 11px 20px; border: none; border-radius: 8px; background: var(--accent, #12a5f2);
+      color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.12); }
+    button.alt { background: #2e3a52; }
+    .sub { font-size: 12px; color: #8f9bb0; margin-top: 10px; line-height: 1.7; }
+    .status { margin-top: 12px; font-size: 13px; color: #7ee0a3; min-height: 18px; }
+    .status.err { color: #f87171; }
+    .cookie-box { margin-top: 14px; padding: 12px 14px; background: #0d1118; border: 1px solid #2a3242; border-radius: 9px; }
+    .cookie-box label { display: block; font-size: 12px; color: #9aa6bb; margin-bottom: 6px; }
+    .cookie-box .row { align-items: center; }
+    .cookie-box input { font-size: 12px; min-width: 180px; }
+    .cookie-box button { padding: 8px 14px; font-size: 12px; }
+    .list { margin-top: 16px; display: grid; gap: 10px; }
+    .item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      background: #0f141d; border: 1px solid #252e3e; border-radius: 10px; cursor: pointer;
+    }
+    .item:hover { border-color: var(--accent); }
+    .item img { width: 96px; height: 56px; object-fit: cover; border-radius: 6px; background: #1a2130; }
+    .item .meta { flex: 1; min-width: 0; }
+    .item .name { font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .item .desc { font-size: 12px; color: #9aa6bb; margin-top: 4px; line-height: 1.5; }
+    .item .go { font-size: 12px; color: var(--accent); white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid #252e3e; text-align: left; vertical-align: middle; }
+    th { color: #9aa6bb; font-weight: 600; font-size: 12px; background: #0f141d; }
+    tr:hover td { background: #182030; }
+    .qspec { font-weight: 600; color: #e8ecf4; }
+    .qsrc { color: #9aa6bb; font-size: 12px; }
+    .dl, .play2 {
+      display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px;
+      text-decoration: none; margin-right: 6px; white-space: nowrap;
+    }
+    .dl { background: #1f8a4c; color: #fff; }
+    .play2 { background: #2e3a52; color: #e8ecf4; }
+    .hide { display: none !important; }
+    .hint { margin-top: 14px; padding: 11px 14px; background: #1b2233; border: 1px solid #2f3a50; border-radius: 8px; font-size: 12px; color: #a9b8d0; line-height: 1.7; }
+    .eps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+    .eps-grid button {
+      padding: 9px 6px; font-size: 13px; font-weight: 500; background: #1b2333;
+      border: 1px solid #2c3648; color: #cbd5e6; border-radius: 8px; cursor: pointer;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .eps-grid button:hover { border-color: var(--accent); color: #fff; background: #253048; }
+    .eps-grid button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .line-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .line-tabs button { padding: 6px 14px; font-size: 12px; background: #1b2333; border: 1px solid #2c3648; color: #cbd5e6; border-radius: 7px; cursor: pointer; }
+    .line-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .var-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 7px;
+      background: #0f141d; border: 1px solid #252e3e; border-radius: 8px; font-size: 13px;
+    }
+    .var-row .vb { color: #7ee0a3; font-weight: 600; min-width: 92px; }
+    .var-row a { color: #7cc4ff; text-decoration: none; font-size: 12px; word-break: break-all; flex: 1; }
+    .var-row button { padding: 6px 12px; font-size: 12px; background: #1f8a4c; white-space: nowrap; }
+    .dlbar { margin-top: 12px; }
+    .dlbar .txt { font-size: 12px; color: #a9b8d0; margin-bottom: 6px; line-height: 1.6; }
+    .dlbar .track { height: 7px; border-radius: 5px; background: #0d1118; border: 1px solid #2a3242; overflow: hidden; }
+    .dlbar .fill { height: 100%; width: 0; background: #2ecc71; transition: width .15s; }
+    code { background: #0d1118; border: 1px solid #252e3e; padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+    footer { border-top: 1px solid #232a37; padding: 16px 20px; text-align: center; font-size: 12px; color: #7d889e; }
+    @media (max-width: 720px) {
+      .item img { width: 72px; height: 44px; }
+      table { display: block; overflow-x: auto; }
+      th, td { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="notice">
+    <strong>版权声明与测试期限：</strong>© 2026 CatTomato · 本工具仅用于个人学习与技术研究测试，请在 <strong>24 小时内删除</strong>。
+    所有音视频版权归原权利人及平台所有，请勿用于商业或任何侵犯版权的行为，请支持正版。
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <h1>猫子爱吃洋柿子</h1>
+      <p><a href="index.html">← 返回首页</a> · <a href="netease.html">网易云</a> · <a href="qq.html">QQ 音乐</a> · <a href="more.html">酷狗 / 酷我</a> · B站高清 / 黑猫动漫</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="bili" style="--accent:#fb7299">B站高清解析</button>
+      <button class="tab" data-tab="anime" style="--accent:#f08a24">黑猫动漫搜索 (bmddm.com)</button>
+    </div>
+
+    <!-- B站 -->
+    <div class="panel" id="tab-bili" style="--accent:#fb7299">
+      <div class="row">
+        <input id="biliInput" type="text" placeholder="粘贴 BV 号 / av 号 / b23.tv 短链 / B站视频完整链接" />
+        <button id="biliParseBtn" type="button">解析全部清晰度</button>
+      </div>
+      <div class="cookie-box">
+        <label>可选：填入你自己的 B站 SESSDATA（大会员 Cookie，仅保存在本机浏览器，用于获取本人账号有权访问的 4K / 8K / HDR / 杜比视界）</label>
+        <div class="row">
+          <input id="biliCookie" type="password" placeholder="SESSDATA=xxxxxxxx..." />
+          <button id="saveCookie" class="alt" type="button">保存</button>
+          <button id="clearCookie" class="alt" type="button">清除</button>
+        </div>
+      </div>
+      <div class="sub">只做链接解析，不提供站内搜索。粘贴链接后多通道全量聚合：官方 Web DASH / WBI 签名 / TV 端 / HTML5 高清 / PGC 番剧 / 公开解析节点。2K / 4K / 8K / HDR / 杜比视界 按分辨率与码率降序全部列出，不择优、不删行。</div>
+      <div class="status" id="biliStatus"></div>
+      <div class="hint" id="biliInfo" style="display:none"></div>
+      <table class="hide" id="biliTable">
+        <thead><tr><th>#</th><th>清晰度 / 编码</th><th>分辨率</th><th>帧率</th><th>码率</th><th>估计大小</th><th>通道</th><th>操作</th></tr></thead>
+        <tbody id="biliBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 黑猫动漫 -->
+    <div class="panel hide" id="tab-anime" style="--accent:#f08a24">
+      <div class="row">
+        <input id="animeKw" type="text" placeholder="输入番名搜索黑猫动漫" />
+        <button id="animeSearchBtn" type="button">搜索</button>
+        <button id="animeOpenBtn" class="alt" type="button">官网搜索</button>
+      </div>
+      <div class="sub">直接接入官网 <code>bmddm.com</code>（会自动 301 到同站新域名 <code>bmdmx.com</code>）。搜索结果严格按原站顺序展示，不筛选、不重排；点进剧集后可逐集取 <b>m3u8 高清直链</b>并<b>直接下载成完整视频文件</b>，直链由浏览器本地解密得出。</div>
+      <div class="status" id="animeStatus"></div>
+      <div class="list" id="animeList"></div>
+
+      <div class="cookie-box">
+        <label>可选：自建跨域代理（取直链用）。填「代理地址?url=」模板，例如 <code>https://xxx.workers.dev/?url=</code>。代理需把上游响应的 set-cookie 回传，并支持 <code>&amp;ck=</code> 参数作为上游 Cookie（浏览器不允许脚本自设 Cookie 头，所以必须由代理转发）。</label>
+        <div class="row">
+          <input id="animeProxy" type="text" placeholder="https://xxx.workers.dev/?url=" />
+          <button id="animeProxySave" class="alt" type="button">保存</button>
+          <button id="animeProxyClear" class="alt" type="button">清除</button>
+        </div>
+      </div>
+
+      <!-- 剧集视图 -->
+      <div id="animeShow" class="hide" style="margin-top:20px;border-top:1px solid #252e3e;padding-top:18px">
+        <div class="row">
+          <button id="animeBackBtn" class="alt" type="button">← 返回搜索</button>
+          <strong id="animeTitle" style="align-self:center"></strong>
+          <button id="animeShowOpenBtn" class="alt" type="button">在官网打开</button>
+        </div>
+        <div class="line-tabs" id="animeLines" style="margin-top:14px"></div>
+        <div class="eps-grid" id="animeEps" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 直链详情与下载 -->
+      <div id="animeDl" class="hide" style="margin-top:18px;border-top:1px solid #252e3e;padding-top:18px">
+        <div class="row"><strong id="animeDlTitle" style="align-self:center"></strong></div>
+        <div class="hint" id="animeDlInfo" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="animeDownloadBtn" type="button">下载本集视频</button>
+          <button id="animeCancelBtn" class="alt hide" type="button">取消下载</button>
+          <button id="animeCopyBtn" class="alt" type="button">复制直链</button>
+          <button id="animeDlHideBtn" class="alt" type="button">收起</button>
+        </div>
+        <div class="dlbar hide" id="animeDlBar" style="margin-top:12px">
+          <div class="txt" id="animeDlProg"></div>
+          <div class="track"><div class="fill" id="animeDlFill"></div></div>
+        </div>
+        <div id="animeVariants" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 官网直连兜底 -->
+      <div style="margin-top:18px;border-top:1px solid #252e3e;padding-top:16px">
+        <div class="row">
+          <strong style="align-self:center">官网直连（代理不可用时可去原站下载）</strong>
+          <button id="bmFrameSearch" class="alt" type="button">官网搜索页</button>
+          <button id="bmFrameShow" class="alt" type="button">官网剧集页</button>
+          <button id="bmFramePlay" class="alt" type="button">当前集原页</button>
+        </div>
+        <div class="sub" style="margin-top:8px">直接在新标签打开官网原页，用浏览器或下载器保存，完全不依赖第三方代理。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 CatTomato · 猫子爱吃洋柿子 · 纯 GitHub Pages 静态站</footer>
+
+  <script src="video.js"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Tabs
+      document.querySelectorAll(".tab").forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          $("tab-bili").classList.toggle("hide", b.dataset.tab !== "bili");
+          $("tab-anime").classList.toggle("hide", b.dataset.tab !== "anime");
+        };
+      });
+
+      // Cookie 本地保存
+      try { $("biliCookie").value = localStorage.getItem("mh_bili_cookie") || ""; } catch {}
+      $("saveCookie").onclick = () => {
+        try { localStorage.setItem("mh_bili_cookie", $("biliCookie").value.trim()); } catch {}
+        $("biliStatus").className = "status";
+        $("biliStatus").textContent = "已在本机保存 SESSDATA";
+      };
+      $("clearCookie").onclick = () => {
+        $("biliCookie").value = "";
+        try { localStorage.removeItem("mh_bili_cookie"); } catch {}
+        $("biliStatus").className = "status";
+        $("biliStatus").textContent = "已清除本机 SESSDATA";
+      };
+
+      function setStatus(el, msg, err) {
+        el.className = "status" + (err ? " err" : "");
+        el.textContent = msg;
+      }
+
+      function renderBili(res) {
+        const tb = $("biliBody");
+        tb.innerHTML = "";
+        // 通道名可能累积十几个，压成「前 2 个 + 共 N 条」避免表格被撑爆
+        const compact = (src) => {
+          const arr = String(src || "").split(" + ").filter(Boolean);
+          if (!arr.length) return "";
+          if (arr.length <= 2) return arr.join(" + ");
+          return arr.slice(0, 2).join(" + ") + " + 等 " + arr.length + " 条通道";
+        };
+        res.rows.forEach((r, i) => {
+          const tr = document.createElement("tr");
+          const size = r.size ? VideoHub.formatSize(r.size, r.size) : "-";
+          const name = (res.title || "video").replace(/[\\/:*?"<>|]/g, "_");
+          const suffix = r.kind === "audio" ? ".m4a" : ".m4s";
+          const dlName = name + " [" + r.label.replace(/[\\/:*?"<>|]/g, "_") + "]" + suffix;
+          tr.innerHTML =
+            "<td>" + (i + 1) + "</td>" +
+            '<td class="qspec">' + esc(r.label) + "</td>" +
+            "<td>" + (r.width && r.height ? r.width + "×" + r.height : "-") + "</td>" +
+            "<td>" + esc(r.fps || "-") + "</td>" +
+            "<td>" + esc(r.bitrate) + "</td>" +
+            "<td>" + esc(size) + "</td>" +
+            '<td class="qsrc">' + esc(compact(r.source)) + "<br>" + esc(r.audioNote || "") + "</td>" +
+            '<td><a class="dl" target="_blank" rel="noopener">下载</a><a class="play2" target="_blank" rel="noopener">打开</a></td>';
+          const a = tr.querySelectorAll("a");
+          a[0].href = r.url;
+          a[0].setAttribute("download", dlName);
+          a[1].href = r.url;
+          tb.appendChild(tr);
+        });
+        $("biliTable").classList.toggle("hide", !res.rows.length);
+        $("biliInfo").style.display = "block";
+        $("biliInfo").innerHTML =
+          "<strong>" + esc(res.title || "B站视频") + "</strong>" +
+          (res.author ? " · UP主：" + esc(res.author) : "") +
+          (res.duration ? " · 时长 " + Math.round(res.duration) + " 秒" : "") +
+          "<br>通道：" + esc(res.channels.join(" / ") || "无") +
+          "<br>共 " + res.rows.length + " 条直链（按清晰度与码率降序，零丢弃）。DASH 分离流需把视频流与最高码率音轨一起下载后混流；HDR / 杜比视界 / 4K / 8K 需本人大会员 SESSDATA 鉴权。";
+      }
+
+      async function doParse() {
+        const input = $("biliInput").value.trim();
+        if (!input) return setStatus($("biliStatus"), "请粘贴 BV 号或链接", true);
+        setStatus($("biliStatus"), "正在并发解析全部清晰度与通道…");
+        $("biliTable").classList.add("hide");
+        $("biliInfo").style.display = "none";
+        $("biliBody").innerHTML = "";
+        try {
+          const res = await VideoHub.bili.parse(input, $("biliCookie").value.trim(), (partial) => {
+            if (!partial || !partial.rows || !partial.rows.length) return;
+            renderBili(partial);
+            $("biliTable").classList.remove("hide");
+            $("biliInfo").style.display = "block";
+            setStatus($("biliStatus"), "已出 " + partial.rows.length + " 条基础档直链，继续解析高清晰度通道…");
+          });
+          renderBili(res);
+          const hasTop = res.rows.some((r) => r.quality >= 80 || /4K|8K|HDR|杜比/i.test(r.label || ""));
+          setStatus($("biliStatus"), res.rows.length
+            ? "解析完成：" + res.rows.length + " 条直链，最高 " + (res.rows[0] ? res.rows[0].label : "-") +
+              (hasTop ? "" : " · 未登录最高到 480P，填入下方 SESSDATA 可解锁 1080P+ / 4K / 8K / HDR / 杜比视界")
+            : "未取到直链，可尝试填入自己的 SESSDATA 后再解析");
+        } catch (e) {
+          setStatus($("biliStatus"), "解析失败：" + (e && e.message ? e.message : "请重试"), true);
+        }
+      }
+      $("biliParseBtn").onclick = doParse;
+      $("biliInput").addEventListener("keydown", (e) => { if (e.key === "Enter") doParse(); });
+
+      /* ================= 黑猫动漫：官网搜索 → 剧集 → 高清直链 ================= */
+      const BM_HOST = "https://www.bmdmx.com";
+      let bmShow = null;      // 当前剧集数据
+      let bmCurLine = 0;      // 当前线路
+      let bmDl = null;        // 当前直链数据
+      let bmCurEp = null;     // 当前选中的集
+      let bmDlName = "video"; // 下载文件名
+      let bmAbort = null;     // 当前下载取消句柄
+
+      function bmReset() {
+        bmShow = null; bmCurLine = 0; bmDl = null;
+        $("animeShow").classList.add("hide");
+        $("animeDl").classList.add("hide");
+        $("animeDlBar").classList.add("hide");
+        $("animeList").innerHTML = "";
+      }
+      function bmDlProgress(p) {
+        $("animeDlBar").classList.remove("hide");
+        $("animeDlProg").textContent = p.text || "";
+        $("animeDlFill").style.width = (p.pct || 0) + "%";
+        if (p.phase === "done") {
+          setStatus($("animeStatus"), p.text);
+          $("animeDownloadBtn").disabled = false;
+          $("animeCancelBtn").classList.add("hide");
+        }
+      }
+
+      // 搜索
+      $("animeSearchBtn").onclick = async () => {
+        const kw = $("animeKw").value.trim();
+        if (!kw) return setStatus($("animeStatus"), "请输入番名", true);
+        bmReset();
+        setStatus($("animeStatus"), "正在读取黑猫官网搜索结果…");
+        try {
+          const list = await VideoHub.bmddm.search(kw);
+          if (!list.length) {
+            setStatus($("animeStatus"), "官网未搜到「" + kw + "」，可换个关键词或点「官网搜索」", true);
+            return;
+          }
+          list.forEach((s) => {
+            const el = document.createElement("div");
+            el.className = "item";
+            el.innerHTML = '<img referrerpolicy="no-referrer" /><div class="meta"><div class="name"></div><div class="desc"></div></div><div class="go">看剧集 →</div>';
+            if (s.cover) el.querySelector("img").src = s.cover;
+            el.querySelector(".name").textContent = s.title;
+            el.querySelector(".desc").textContent = [s.episode, s.meta, s.desc.slice(0, 90)].filter(Boolean).join(" · ");
+            el.onclick = () => openShow(s);
+            $("animeList").appendChild(el);
+          });
+          setStatus($("animeStatus"), "共 " + list.length + " 条结果（官网原顺序，未过滤）");
+        } catch (e) {
+          setStatus($("animeStatus"), (e && e.message ? e.message : "读取失败") +
+            " · 也可直接点「官网搜索」在原站搜索", true);
+        }
+      };
+      $("animeKw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("animeSearchBtn").click(); });
+      $("animeOpenBtn").onclick = () => {
+        const kw = $("animeKw").value.trim();
+        window.open("https://bmddm.com/s_all?kw=" + encodeURIComponent(kw) + "&ex=1", "_blank");
+      };
+
+      // 打开剧集
+      async function openShow(s) {
+        setStatus($("animeStatus"), "正在读取《" + s.title + "》的剧集列表…");
+        $("animeDl").classList.add("hide");
+        $("animeDlBar").classList.add("hide");
+        try {
+          const data = await VideoHub.bmddm.show(s.aid);
+          if (!data.eps.length) {
+            setStatus($("animeStatus"), "该条目在官网没有可播放的剧集", true);
+            return;
+          }
+          bmShow = data;
+          bmCurLine = 0;
+          $("animeTitle").textContent = (s.title || data.title) + " · 共 " + data.total + " 集";
+          $("animeShow").classList.remove("hide");
+          renderLines();
+          setStatus($("animeStatus"), "已载入 " + data.total + " 集 / " + data.lines.length + " 条线路");
+        } catch (e) {
+          setStatus($("animeStatus"), (e && e.message ? e.message : "读取失败") + " · 可点「在官网打开」", true);
+          window.open(s.url, "_blank");
+        }
+      }
+      $("animeBackBtn").onclick = () => {
+        bmReset();
+        setStatus($("animeStatus"), "已返回搜索结果");
+      };
+      $("animeShowOpenBtn").onclick = () => {
+        if (bmShow) window.open(BM_HOST + "/show/" + bmShow.aid + ".html", "_blank");
+      };
+
+      function renderLines() {
+        const box = $("animeLines");
+        box.innerHTML = "";
+        if (!bmShow) return;
+        bmShow.lines.forEach((ln) => {
+          const b = document.createElement("button");
+          b.textContent = "线路 " + (ln.play + 1) + "（" + ln.eps.length + " 集）";
+          if (ln.play === bmCurLine) b.classList.add("on");
+          b.onclick = () => { bmCurLine = ln.play; renderLines(); renderEps(); };
+          box.appendChild(b);
+        });
+        renderEps();
+      }
+      function renderEps() {
+        const box = $("animeEps");
+        box.innerHTML = "";
+        const ln = (bmShow.lines || []).find((l) => l.play === bmCurLine);
+        if (!ln) return;
+        ln.eps.forEach((e) => {
+          const b = document.createElement("button");
+          b.textContent = e.name;
+          b.title = e.url;
+          b.onclick = () => { resolveEp(e, b); };
+          box.appendChild(b);
+        });
+      }
+
+      // 下载视频（m3u8 自动拉分片合并成文件 / mp4 直接保存）
+      async function startDownload(url, filename) {
+        if (!url) return;
+        if (bmAbort) bmAbort.abort();
+        bmAbort = new AbortController();
+        $("animeDownloadBtn").disabled = true;
+        $("animeCancelBtn").classList.remove("hide");
+        $("animeDlBar").classList.remove("hide");
+        $("animeDlProg").textContent = "准备下载…";
+        $("animeDlFill").style.width = "0%";
+        setStatus($("animeStatus"), "正在下载「" + filename + "」…");
+        try {
+          await VideoHub.bmddm.download(url, {
+            filename: filename, signal: bmAbort.signal, onProgress: bmDlProgress
+          });
+        } catch (e) {
+          $("animeDownloadBtn").disabled = false;
+          $("animeCancelBtn").classList.add("hide");
+          const msg = (e && e.message ? e.message : "下载失败");
+          $("animeDlProg").textContent = msg;
+          setStatus($("animeStatus"), msg + " · 可复制直链交给下载器，或点「当前集原页」", true);
+        }
+      }
+
+      // 取单集直链
+      async function resolveEp(e, btn) {
+        const old = btn ? btn.textContent : "";
+        bmCurEp = e;
+        if (btn) { btn.disabled = true; btn.textContent = "取链中…"; }
+        setStatus($("animeStatus"), "正在取《" + (bmShow.title || "") + "》" + e.name + " 的高清直链…");
+        try {
+          const d = await VideoHub.bmddm.resolve(bmShow.aid, e.play, e.ep);
+          bmDl = d;
+          bmDlName = ((bmShow.title || "") + " " + e.name).replace(/[\\/:*?"<>|\r\n\t]+/g, "_").trim();
+          $("animeDlTitle").textContent = bmDlName;
+          $("animeDlInfo").innerHTML =
+            "类型：<b>" + (d.isM3u8 ? "HLS / m3u8（自动下载分片并合并成完整视频文件）" : "直链文件（mp4）") + "</b><br>" +
+            "直链：<code>" + esc(d.vurl) + "</code><br>" +
+            "官网播放页：<code>" + esc(d.playUrl) + "</code>";
+          $("animeDl").classList.remove("hide");
+          $("animeDownloadBtn").disabled = false;
+          setStatus($("animeStatus"), "已取得直链：" + e.name + "，开始下载…");
+
+          // 拉 m3u8 主索引，列出各码率档并给出独立下载按钮
+          const vb = $("animeVariants");
+          vb.innerHTML = "";
+          if (d.isM3u8) {
+            const vs = await VideoHub.bmddm.variants(d.vurl);
+            if (vs.length) {
+              const h = document.createElement("div");
+              h.className = "sub";
+              h.textContent = "m3u8 内各码率档（共 " + vs.length + " 档，任选一档下载）：";
+              vb.appendChild(h);
+              vs.sort((a, b) => b.bandwidth - a.bandwidth).forEach((v, idx) => {
+                const row = document.createElement("div");
+                row.className = "var-row";
+                row.innerHTML = '<span class="vb"></span><a target="_blank" rel="noopener"></a><button type="button"></button>';
+                row.querySelector(".vb").textContent = (Math.round(v.bandwidth / 1000)) + " kbps" + (v.resolution ? " · " + v.resolution : "");
+                row.querySelector("a").href = v.url;
+                row.querySelector("a").textContent = v.url;
+                const b2 = row.querySelector("button");
+                b2.textContent = "下载此档";
+                b2.onclick = () => startDownload(v.url, bmDlName + "_" + (idx + 1) + "档");
+                vb.appendChild(row);
+              });
+            }
+          }
+          // 取到链直接开始下载最高码率档
+          startDownload(d.vurl, bmDlName);
+        } catch (err) {
+          setStatus($("animeStatus"), (err && err.message ? err.message : "取链失败"), true);
+          $("animeDl").classList.remove("hide");
+          $("animeDlTitle").textContent = (bmShow.title || "") + " " + e.name;
+          $("animeDlInfo").innerHTML =
+            "直链获取失败，可点「当前集原页」到官网打开：<br><code>" + esc(e.url) + "</code>";
+          $("animeVariants").innerHTML = "";
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = old; }
+        }
+      }
+
+      $("animeDownloadBtn").onclick = () => {
+        if (bmDl) startDownload(bmDl.vurl, bmDlName);
+      };
+      $("animeCancelBtn").onclick = () => {
+        if (bmAbort) bmAbort.abort();
+        $("animeCancelBtn").classList.add("hide");
+        $("animeDownloadBtn").disabled = false;
+        $("animeDlProg").textContent = "已取消";
+      };
+      $("animeCopyBtn").onclick = async () => {
+        if (!bmDl) return;
+        const text = bmDl.vurl;
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus($("animeStatus"), "直链已复制到剪贴板");
+        } catch (e) {
+          window.prompt("复制下面这段直链：", text);
+        }
+      };
+      $("animeDlHideBtn").onclick = () => {
+        $("animeDl").classList.add("hide");
+        $("animeDlBar").classList.add("hide");
+      };
+
+      // 自定义跨域代理（取直链用）
+      try { $("animeProxy").value = localStorage.getItem("mh_bm_proxy") || ""; } catch {}
+      function applyProxy(tpl) {
+        const t = String(tpl || "").trim();
+        if (!t) { VideoHub.bmddm.setProxies([]); return; }
+        VideoHub.bmddm.setProxies([{
+          name: "custom", json: true,
+          ck: function (c) { return c; },
+          make: function (u) {
+            return t.indexOf("?") >= 0
+              ? (t + "&url=" + encodeURIComponent(u))
+              : (t + "url=" + encodeURIComponent(u));
+          }
+        }]);
+      }
+      if ($("animeProxy").value.trim()) applyProxy($("animeProxy").value);
+      $("animeProxySave").onclick = () => {
+        const t = $("animeProxy").value.trim();
+        try { localStorage.setItem("mh_bm_proxy", t); } catch {}
+        applyProxy(t);
+        setStatus($("animeStatus"), t ? "已启用自建代理：" + t : "已清除自建代理，改用公共代理池");
+      };
+      $("animeProxyClear").onclick = () => {
+        $("animeProxy").value = "";
+        try { localStorage.removeItem("mh_bm_proxy"); } catch {}
+        applyProxy("");
+        setStatus($("animeStatus"), "已清除自建代理，改用公共代理池");
+      };
+
+      // 官网直连兜底
+      $("bmFrameSearch").onclick = () => {
+        const kw = $("animeKw").value.trim();
+        window.open("https://www.bmdmx.com/s_all?kw=" + encodeURIComponent(kw) + "&ex=1", "_blank");
+      };
+      $("bmFrameShow").onclick = () => {
+        if (!bmShow) return setStatus($("animeStatus"), "先搜一集剧出来再载入官网剧集页", true);
+        window.open(BM_HOST + "/show/" + bmShow.aid + ".html", "_blank");
+      };
+      $("bmFramePlay").onclick = () => {
+        if (!bmCurEp) return setStatus($("animeStatus"), "先点一集再打开官网原页", true);
+        window.open(bmCurEp.url, "_blank");
+      };
+
+      // URL 参数自动带入
+      const q = new URLSearchParams(location.search);
+      if (q.get("tab") === "anime") document.querySelector('.tab[data-tab="anime"]').click();
+      if (q.get("kw")) { $("animeKw").value = q.get("kw"); $("animeSearchBtn").click(); }
+    })();
+  </script>
+</body>
+</html>
